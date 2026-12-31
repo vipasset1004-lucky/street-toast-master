@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff6b2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/jpeg" href="./assets/hero-toast.jpg" />
+  <link rel="apple-touch-icon" href="./assets/hero-toast.jpg" />
+  <title>Street Toast Master | Cooking Tycoon</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- ==================== TITLE SCREEN ==================== -->
+    <section id="screen-title" class="screen active">
+      <div class="title-bg-pattern"></div>
+      <div class="title-content">
+        <button id="btn-lang-toggle" class="lang-pill">🌐 English</button>
+        <div class="title-badge" id="ui-badge">🔥 STREET FOOD TYCOON</div>
+        <div class="title-hero-photo">
+          <img src="./assets/hero-toast.jpg" alt="Street Toast Master" class="hero-photo-img" />
+          <div class="hero-steam"><span></span><span></span><span></span></div>
+        </div>
+        <h1 class="title-logo"><span class="logo-top-line" id="ui-logo-top">철판 토스트</span><br /><span id="ui-logo-bot">마스터</span></h1>
+        <p class="title-sub" id="ui-subtitle">1개는 쉽다. 4개가 동시에 밀려오기 전까지는.</p>
+
+        <div class="title-stats" id="title-save-info">
+          <div class="stat-pill"><span>📅</span> <strong id="title-day">DAY 1</strong></div>
+          <div class="stat-pill"><span>💰</span> <strong id="title-money">₩0</strong></div>
+        </div>
+
+        <button id="btn-start-game" class="btn-primary btn-xl pulse-btn">
+          영업 시작하기
+        </button>
+        <div class="title-actions-row">
+          <button id="btn-open-shop-title" class="btn-secondary">🛒 업그레이드 상점</button>
+          <button id="btn-how-to-play" class="btn-secondary">❓ 게임 방법</button>
+        </div>
+        <div class="title-sub-links">
+          <button id="btn-try-day4" class="btn-day4-try">🔥 DAY 4 소스지옥 바로 체험</button>
+          <button id="btn-reset-save" class="btn-ghost-sm">초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <span class="day-chip" id="hud-day">DAY 1</span>
+          <div class="goal-box">
+            <div class="goal-numbers">
+              <span id="hud-revenue">₩0</span>
+              <small>/ <span id="hud-goal">₩12,000</span></small>
+            </div>
+            <div class="goal-bar-track">
+              <div class="goal-bar-fill" id="hud-goal-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="timer-pill" id="hud-timer-pill">
+            <span class="timer-icon">⏱️</span>
+            <span id="hud-timer">01:30</span>
+          </div>
+          <button id="btn-sound" class="icon-btn" title="사운드 켜기/끄기">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="일시정지">⏸️</button>
+        </div>
+      </header>
+
+      <!-- Rush Hour / Combo / Buff Banner -->
+      <div class="status-strip">
+        <div id="combo-badge" class="combo-badge hidden">🔥 <span id="combo-count">2</span> COMBO!</div>
+        <div id="rush-banner" class="rush-banner hidden">⚡ 피크타임 러시! 손님이 몰려옵니다!</div>
+        <div id="buff-badge" class="buff-badge hidden">🤖 알바생 지원 중 (안 탐!)</div>
+      </div>
+
+      <!-- Customer Counter -->
+      <div class="counter-area">
+        <div class="awning"></div>
+        <div id="customers-row" class="customers-row">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Sizzling Iron Griddle -->
+      <div class="griddle-area">
+        <div class="griddle-header">
+          <span class="section-label">🔥 철판 <small id="griddle-hint">노릇해지면 탭해서 접시로!</small></span>
+          <span class="heat-indicator" id="heat-indicator">중불</span>
+        </div>
+        <div id="griddle-grid" class="griddle-grid cols-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Assembly Plates & Trash -->
+      <div class="assembly-area">
+        <div class="assembly-header">
+          <span class="section-label">🍽️ 조립대 <small>접시 선택 후 토핑 추가 → 손님 탭해서 서빙</small></span>
+          <button id="btn-trash-plate" class="trash-btn" title="선택된 접시 비우기">🗑️ 비우기</button>
+        </div>
+        <div id="plates-row" class="plates-row">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Bottom Ingredient Dock (Thumb Zone) -->
+      <div class="dock-area">
+        <div class="dock-row dock-griddle">
+          <button class="ing-btn griddle-ing" data-ing="bread">
+            <span class="ing-thumb" data-thumb="bread">🍞</span>
+            <span class="ing-name">식빵</span>
+            <span class="ing-tag">철판</span>
+          </button>
+          <button class="ing-btn griddle-ing" data-ing="egg">
+            <span class="ing-thumb" data-thumb="egg">🍳</span>
+            <span class="ing-name">계란</span>
+            <span class="ing-tag">철판</span>
+          </button>
+          <button class="ing-btn griddle-ing" data-ing="ham">
+            <span class="ing-thumb" data-thumb="ham">🍖</span>
+            <span class="ing-name">햄</span>
+            <span class="ing-tag">철판</span>
+          </button>
+          <button class="ing-btn griddle-ing locked" data-ing="bacon" id="btn-ing-bacon">
+            <span class="ing-thumb" data-thumb="bacon">🥓</span>
+            <span class="ing-name">베이컨</span>
+            <span class="ing-tag" id="tag-bacon">DAY 3</span>
+          </button>
+        </div>
+        <div class="dock-row dock-toppings-3">
+          <button class="ing-btn topping-ing" data-ing="veggie">
+            <span class="ing-thumb" data-thumb="veggie">🥬</span>
+            <span class="ing-name">야채</span>
+            <span class="ing-tag">토핑</span>
+          </button>
+          <button class="ing-btn topping-ing" data-ing="cheese">
+            <span class="ing-thumb" data-thumb="cheese">🧀</span>
+            <span class="ing-name">치즈</span>
+            <span class="ing-tag">토핑</span>
+          </button>
+          <button class="ing-btn serve-quick-btn" id="btn-quick-serve">
+            <span class="ing-emoji">🛎️</span>
+            <span class="ing-name">빠른서빙</span>
+            <span class="ing-tag">자동매칭</span>
+          </button>
+        </div>
+        <!-- DAY 4+ Highest Difficulty 3-Sauce Bar -->
+        <div id="sauce-locked-bar" class="sauce-locked-bar">
+          🔒 DAY 4 최고난이도 해금: 🍅 케첩 · 🥛 마요 · 💛 겨자 (윗빵 덮기 전!)
+        </div>
+        <div id="sauce-dock-row" class="dock-row dock-sauces hidden">
+          <button class="ing-btn sauce-ing sauce-ketchup" data-ing="ketchup">
+            <span class="ing-thumb-sm" data-thumb="ketchup">🍅</span>
+            <span class="ing-name">케첩</span>
+          </button>
+          <button class="ing-btn sauce-ing sauce-mayo" data-ing="mayo">
+            <span class="ing-thumb-sm" data-thumb="mayo">🥛</span>
+            <span class="ing-name">마요네즈</span>
+          </button>
+          <button class="ing-btn sauce-ing sauce-mustard" data-ing="mustard">
+            <span class="ing-thumb-sm" data-thumb="mustard">💛</span>
+            <span class="ing-name">겨자</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating feedback layer -->
+      <div id="fx-layer" class="fx-layer"></div>
+    </section>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- How To Play Modal -->
+    <div id="modal-howto" class="modal hidden">
+      <div class="modal-card">
+        <h2>🍳 게임 방법</h2>
+        <ol class="howto-list">
+          <li><strong>1. 철판에 굽기</strong>: 하단 <b>식빵, 계란, 햄</b>을 탭해 철판에 올리세요.</li>
+          <li><strong>2. 노릇할 때 옮기기</strong>: 황금빛 <b>✨완벽</b> 상태일 때 탭하면 선택된 접시로 옮겨집니다. (너무 오래 두면 타요!)</li>
+          <li><strong>3. 순서대로 쌓고 윗빵 덮기</strong>: <b>밑빵(구운 식빵)</b>을 먼저 깔고, 손님 주문서의 <b>순서대로</b> 재료를 올리세요. <b>DAY 4+</b>부터는 윗빵 덮기 직전에 <b>🍅케첩·🥛마요·💛겨자</b> 소스까지 뿌린 뒤 마지막에 <b>윗빵</b>을 덮어 완성하세요!</li>
+          <li><strong>4. 서빙하기</strong>: 주문이 맞는 <b>손님을 탭</b>하거나 <b>🛎️ 빠른서빙</b>을 눌러 매출과 팁을 챙기세요!</li>
+        </ol>
+        <button class="btn-primary btn-full" id="btn-close-howto">알겠어요! 구워볼게요</button>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="modal-pause" class="modal hidden">
+      <div class="modal-card">
+        <h2>⏸️ 잠시 쉬는 중</h2>
+        <p class="modal-desc">철판 불을 잠시 줄여놓았습니다.</p>
+        <div class="modal-stack">
+          <button class="btn-primary btn-full" id="btn-resume">계속 영업하기</button>
+          <button class="btn-secondary btn-full" id="btn-restart-day">오늘 다시 시작</button>
+          <button class="btn-ghost-sm" id="btn-quit-title">타이틀로 나가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day End / Result Modal -->
+    <div id="modal-result" class="modal hidden">
+      <div class="modal-card result-card">
+        <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+        <h2 id="result-title">DAY 1 영업 완료!</h2>
+        <p class="result-subtitle" id="result-subtitle">목표 매출을 달성했습니다!</p>
+
+        <div class="receipt-box">
+          <div class="receipt-row"><span>토스트 판매 (<span id="res-served">0</span>개)</span><strong id="res-sales">₩0</strong></div>
+          <div class="receipt-row"><span>빠른 서빙 팁 & 콤보</span><strong class="text-green" id="res-tips">+₩0</strong></div>
+          <div class="receipt-row"><span>탄 재료 손실 (<span id="res-burnt">0</span>개)</span><strong class="text-red" id="res-loss">-₩0</strong></div>
+          <div class="receipt-divider"></div>
+          <div class="receipt-row total"><span>오늘 순수익</span><strong id="res-total">₩0</strong></div>
+        </div>
+
+        <!-- Rewarded Ad Monetization Hook -->
+        <button id="btn-ad-double" class="btn-ad btn-full">
+          <span>📺 광고 보고 오늘 수익 2배 받기!</span>
+          <small id="ad-double-preview">+₩0 추가</small>
+        </button>
+
+        <button id="btn-ad-continue" class="btn-ad btn-full hidden">
+          <span>📺 광고 보고 30초 연장 영업!</span>
+          <small>지금 매출 그대로 이어서 도전</small>
+        </button>
+
+        <div class="result-actions">
+          <button id="btn-open-shop-result" class="btn-secondary">🛒 상점</button>
+          <button id="btn-next-day" class="btn-primary">다음 날로 ➡️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade Shop Modal -->
+    <div id="modal-shop" class="modal hidden">
+      <div class="modal-card shop-card">
+        <div class="shop-header">
+          <h2>🛒 가게 업그레이드</h2>
+          <div class="wallet-pill">💰 <strong id="shop-money">₩0</strong></div>
+        </div>
+
+        <div class="shop-ad-buff">
+          <div>
+            <strong>🤖 자동 뒤집기 알바 (1일 무료)</strong>
+            <small>다음 영업 동안 재료가 절대 타지 않아요!</small>
+          </div>
+          <button id="btn-ad-helper" class="btn-ad-sm">📺 무료 고용</button>
+        </div>
+
+        <div id="shop-list" class="shop-list">
+          <!-- Populated dynamically -->
+        </div>
+
+        <button id="btn-close-shop" class="btn-primary btn-full">닫기</button>
+      </div>
+    </div>
+
+    <!-- Simulated Rewarded Ad Overlay (Ready to swap with AdMob / Apps-in-Toss SDK) -->
+    <div id="modal-ad-sim" class="modal hidden">
+      <div class="modal-card ad-sim-card">
+        <div class="ad-badge">AD · 보상형 광고 시뮬레이션</div>
+        <div class="ad-visual">🥪✨</div>
+        <h3 id="ad-sim-title">보상을 준비하고 있어요...</h3>
+        <p class="modal-desc">실제 출시 시 AdMob / 앱인토스 보상형 광고 SDK가 연결되는 구간입니다.</p>
+        <div class="ad-progress-track">
+          <div class="ad-progress-fill" id="ad-progress-fill"></div>
+        </div>
+        <strong id="ad-countdown">3초 후 보상 지급</strong>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>
